@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>MCQTest - মেধার জয়গান</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging.js";
+
+        // আপনার দেওয়া ফায়ারবেস কনফিগারেশন
+        const firebaseConfig = {
+            apiKey: "AIzaSyB28Dg-R_kHV6OvCrUfPcD_Aub6IqRt6u8",
+            authDomain: "mcqtest-class.firebaseapp.com",
+            projectId: "mcqtest-class",
+            storageBucket: "mcqtest-class.firebasestorage.app",
+            messagingSenderId: "470147839868",
+            appId: "1:470147839868:web:f888b9d1465a6d014296f9",
+            measurementId: "G-DEW5JWTJTS"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        
+        async function initNotification() {
+            try {
+                const messaging = getMessaging(app);
+                const permission = await Notification.requestPermission();
+                if (permission === 'granted') {
+                    const currentToken = await getToken(messaging);
+                    if (currentToken) {
+                        await setDoc(doc(db, "fcm_tokens", currentToken), {
+                            token: currentToken,
+                            timestamp: new Date(),
+                            device: navigator.userAgent
+                        });
+                    }
+                }
+            } catch (e) { console.log("Notification status: Not active."); }
+        }
+        window.addEventListener('load', initNotification);
+    </script>
+
+    <style>
+        /* 🎨 থিম ভেরিয়েবল */
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0b0f19, #1e2640);
+            --container-bg: rgba(23, 32, 53, 0.75);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --card-bg: linear-gradient(135deg, #1e293b, #0f172a);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --brand-gradient: linear-gradient(to right, #38bdf8, #3b82f6, #60a5fa);
+            --floating-bg: rgba(15, 23, 42, 0.95);
+            --container-pad-x: 30px;
+            --container-pad-top: 40px;
+        }
+
+        [data-theme="light"] {
+            --bg-gradient: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+            --container-bg: rgba(255, 255, 255, 0.9);
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --card-bg: linear-gradient(135deg, #ffffff, #f8fafc);
+            --border-color: rgba(15, 23, 42, 0.08);
+            --brand-gradient: linear-gradient(to right, #0284c7, #2563eb, #1d4ed8);
+            --floating-bg: rgba(255, 255, 255, 0.96);
+        }
+
+        /* 🎯 পুরো ওয়েবসাইটের সব ফন্ট Tinos এ লক করা হলো */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tinos', serif !important; transition: background 0.3s, color 0.3s; }
+        html, body { overflow-x: hidden; }
+        
+        /* ফিক্সড বা ওভারল্যাপ এড়াতে বডিতে টপ প্যাডিং যুক্ত করা হলো */
+        body { background: var(--bg-gradient); display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 20px; padding-bottom: 80px; color: var(--text-main); }
+        
+        .container { max-width: 800px; width: 100%; background: var(--container-bg); backdrop-filter: blur(12px); padding: var(--container-pad-top) var(--container-pad-x) 20px var(--container-pad-x); border-radius: 24px; box-shadow: 0 25px 50px rgba(0,0,0,0.15); border: 1px solid var(--border-color); position: relative; overflow: hidden; }
+        
+        .theme-toggle { position: absolute; top: 20px; right: 20px; background: var(--card-bg); border: 1px solid var(--border-color); color: var(--text-main); padding: 8px 12px; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: bold; box-shadow: 0 4px 10px rgba(0,0,0,0.1); z-index: 10; }
+
+        .brand-header { text-align: center; margin-bottom: 35px; border-bottom: 1px solid var(--border-color); padding-bottom: 20px; }
+        .brand-title { font-size: 46px; font-weight: 700; background: var(--brand-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .brand-slogan { font-size: 18px; color: #38bdf8; letter-spacing: 1px; margin-top: 10px; font-weight: 600; }
+        
+        h2 { text-align: center; color: var(--text-main); margin-bottom: 25px; font-size: 26px; }
+        
+        .exam-header-title { text-align: center; color: #38bdf8; font-size: 24px; font-weight: bold; margin-bottom: 5px; margin-top: 60px; } /* অ্যাড এর নিচে স্পেসের জন্য টপ মার্জিন */
+        .exam-sub-title { text-align: center; color: var(--text-muted); font-size: 18px; margin-bottom: 25px; }
+
+        .screen { display: none; animation: slideUp 0.4s ease forwards; padding-bottom: 24px; }
+        .active { display: block; }
+
+        .grid-layout { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 15px; }
+        @media (max-width: 550px) { .grid-layout { grid-template-columns: 1fr; } } 
+
+        .sub-card-btn, .chapter-list-btn, .exam-select-btn { min-height: 90px; display: flex; flex-direction: column; justify-content: center; align-items: center; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; color: var(--text-main); font-size: 20px; font-weight: bold; cursor: pointer; padding: 20px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.05); text-decoration: none; }
+        .sub-card-btn:hover, .chapter-list-btn:hover, .exam-select-btn:hover { transform: translateY(-4px); border-color: #3b82f6; box-shadow: 0 8px 20px rgba(59, 130, 246, 0.15); }
+
+        .chapter-list-btn { align-items: flex-start; text-align: left; position: relative; }
+        .chapter-list-btn::after { content: "➔"; position: absolute; right: 20px; color: #3b82f6; font-size: 20px; }
+
+        .btn { width: 100%; padding: 16px; background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; border: none; border-radius: 12px; font-size: 20px; font-weight: bold; cursor: pointer; margin-bottom: 15px; text-align: center; display: block; }
+
+        /* 🟢 ফ্লোটিং ব্যাক বাটন স্টাইল */
+        .floating-back-container {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            width: 100%;
+            max-width: 800px;
+            padding: 10px 20px calc(10px + env(safe-area-inset-bottom, 0px)) 20px;
+            background: var(--floating-bg);
+            backdrop-filter: blur(8px);
+            border-top: 1px solid var(--border-color);
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.2);
+            display: none;
+        }
+        .floating-back-container .btn {
+            margin-bottom: 0;
+            border-radius: 10px;
+            font-size: 16px;
+            padding: 12px;
+            background: #475569;
+            box-shadow: none;
+        }
+        .floating-back-container .btn:hover {
+            background: #334155;
+        }
+
+        /* 🎯 ব্যানার অ্যাডকে স্ক্রিনের ওপরে স্থায়ীভাবে লক (Fixed) করার স্টাইল */
+        .leaderboard-ad-box { 
+            position: fixed; 
+            top: 0; 
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000; 
+            width: 100%; 
+            max-width: 320px; 
+            min-height: 50px; 
+            height: 50px;
+            background: var(--card-bg); 
+            border-bottom: 1px dashed var(--border-color); 
+            border-radius: 0 0 12px 12px;
+            display: none; 
+            justify-content: center; 
+            align-items: center; 
+            overflow: hidden; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .q-block { background: var(--card-bg); padding: 22px; border-radius: 16px; border: 1px solid var(--border-color); margin-bottom: 25px; position: relative; }
+        .q-text { font-size: 21px; font-weight: 600; margin-bottom: 15px; }
+        
+        /* 📸 ইমেজ স্টাইল */
+        .q-img, .opt-img { max-width: 100%; height: auto; border-radius: 8px; margin: 10px 0; display: block; border: 1px solid var(--border-color); }
+        .opt-img { max-height: 120px; }
+
+        .q-year-tag { display: inline-block; padding: 4px 10px; background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.3); color: #38bdf8; font-size: 14px; font-weight: bold; border-radius: 6px; margin-bottom: 15px; }
+
+        .opt-label { display: block; padding: 14px; background: var(--container-bg); border: 1px solid var(--border-color); border-radius: 10px; margin-bottom: 10px; cursor: pointer; color: var(--text-main); font-size: 18px; }
+        .opt-label:hover { border-color: #3b82f6; }
+        
+        .q-block.locked .opt-label { cursor: not-allowed; opacity: 0.6; }
+        .opt-label.user-selected { border-color: #3b82f6 !important; background: rgba(59, 130, 246, 0.15) !important; }
+
+        .explanation-box { margin-top: 15px; padding: 15px; background: rgba(56, 189, 248, 0.08); border-left: 4px solid #38bdf8; border-radius: 4px; color: #38bdf8; display: none; font-size: 17px; }
+        .submit-btn { background: linear-gradient(135deg, #ec4899, #be185d); margin-bottom: 30px; }
+        
+        .result-section { margin-top: 25px; padding: 25px; border-radius: 16px; text-align: center; display: none; animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        .result-score { font-size: 28px; font-weight: bold; margin-bottom: 10px; }
+        .result-message { font-size: 20px; font-weight: 600; line-height: 1.5; }
+        .result-badge { font-size: 50px; margin-bottom: 12px; animation: bounce 1s infinite alternate; }
+
+        .res-excellent { background: linear-gradient(135deg, #064e3b, #065f46); color: #34d399; border: 2px solid #10b981; }
+        .res-good { background: linear-gradient(135deg, #78350f, #92400e); color: #fbbf24; border: 2px solid #f59e0b; }
+        .res-bad { background: linear-gradient(135deg, #7f1d1d, #991b1b); color: #f87171; border: 2px solid #ef4444; }
+        
+        .correct { background: rgba(16, 185, 129, 0.22) !important; border-color: #10b981 !important; color: #10b981 !important; }
+        .incorrect { background: rgba(239, 68, 68, 0.22) !important; border-color: #ef4444 !important; color: #ef4444 !important; }
+
+        .exam-meta-info { font-size: 13px; font-weight: bold; color: var(--text-muted); margin-top: 6px; opacity: 0.8; }
+        .loading-text { text-align: center; font-size: 18px; color: var(--text-muted); padding: 30px; width: 100%; }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+
+        @media (max-width: 640px) {
+            :root { --container-pad-x: 14px; --container-pad-top: 20px; }
+            body { padding: 0; padding-bottom: 70px; align-items: stretch; }
+            .container { border-radius: 0; box-shadow: none; border: none; min-height: 100vh; }
+            .theme-toggle { top: 12px; right: 12px; padding: 6px 10px; font-size: 12px; }
+            .brand-header { margin-bottom: 22px; padding-bottom: 14px; }
+            .brand-title { font-size: 32px; }
+            .brand-slogan { font-size: 14px; }
+            h2 { font-size: 20px; margin-bottom: 18px; }
+            .exam-header-title { font-size: 19px; margin-top: 55px; } /* মোবাইলেও অ্যাড এর নিচের স্পেস মেইনটেইন */
+            .exam-sub-title { font-size: 15px; margin-bottom: 16px; }
+            .grid-layout { gap: 12px; }
+            .sub-card-btn, .chapter-list-btn, .exam-select-btn { min-height: 72px; padding: 14px; font-size: 17px; border-radius: 12px; }
+            .q-block { padding: 14px; margin-bottom: 16px; border-radius: 12px; }
+            .q-text { font-size: 18px; margin-bottom: 12px; }
+            .opt-label { padding: 12px; font-size: 16px; margin-bottom: 8px; }
+            .explanation-box { padding: 12px; font-size: 15px; }
+            .result-section { padding: 18px; }
+            .result-score { font-size: 22px; }
+            .result-message { font-size: 16px; }
+            .result-badge { font-size: 40px; }
+            .floating-back-container { padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0px)) 14px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="leaderboard-ad-box" id="exam-top-ad">
+    <script type="text/javascript">
+        atOptions = { 'key' : '2ff2a241420d1d8d0eea0cbc6890332a', 'format' : 'iframe', 'height' : 50, 'width' : 320, 'params' : {} };
+    </script>
+    <script type="text/javascript" src="https://www.highperformanceformat.com/2ff2a241420d1d8d0eea0cbc6890332a/invoke.js"></script>
+</div>
+
+<div class="container">
+    <button class="theme-toggle" onclick="toggleTheme()">🌓 মোড বদলান</button>
+
+    <div class="brand-header">
+        <div class="brand-title">MCQTest</div>
+        <div class="brand-slogan">HSC, আলিম এবং এডমিশনের জন্য</div>
+    </div>
+
+    <div id="home-screen" class="screen active">
+        <h2>আপনার বিষয় নির্বাচন করুন</h2>
+        <div id="subject-buttons-placeholder" class="grid-layout"></div>
+    </div>
+
+    <div id="subject-screen" class="screen">
+        <h2 id="subject-title">সাবজেক্টের নাম</h2>
+        <div id="chapters-list" style="display: flex; flex-direction: column; gap: 15px;"></div> 
+    </div>
+
+    <div id="exam-select-screen" class="screen">
+        <h2 id="exam-select-title">পরীক্ষা নির্বাচন করুন</h2>
+        <div id="exams-list" class="grid-layout"></div>
+    </div>
+
+    <div id="exam-screen" class="screen">
+        <div class="exam-header-title" id="exam-header-title-box">অধ্যায়ের শিরোনাম</div>
+        <div class="exam-sub-title" id="exam-sub-title-box">এক্সাম নম্বর</div>
+
+        <div id="quiz-box"></div>
+        <button id="submit-exam-btn" class="btn submit-btn" onclick="evaluateExam()" style="display:none;">Submit Exam</button>
+        
+        <div class="result-section" id="result-box">
+            <div class="result-badge" id="res-badge">🏆</div>
+            <div class="result-score" id="res-score"></div>
+            <div class="result-message" id="res-msg"></div>
+        </div>
+    </div>
+</div>
+
+<div class="floating-back-container" id="global-floating-back">
+    <button class="btn back-btn" id="dynamic-back-btn">← ফিরে যান</button>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, doc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyB28Dg-R_kHV6OvCrUfPcD_Aub6IqRt6u8",
+        authDomain: "mcqtest-class.firebaseapp.com",
+        projectId: "mcqtest-class",
+        storageBucket: "mcqtest-class.firebasestorage.app",
+        messagingSenderId: "470147839868",
+        appId: "1:470147839868:web:f888b9d1465a6d014296f9",
+        measurementId: "G-DEW5JWTJTS"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let currentSubject = '';
+    let currentChapterNum = '';
+    let currentActiveQuestions = [];
+
+    async function initApp() {
+        const placeholder = document.getElementById('subject-buttons-placeholder');
+        placeholder.innerHTML = `<div class="loading-text">ডাটাবেজ থেকে সাবজেক্ট লোড হচ্ছে...</div>`;
+        
+        try {
+            const querySnapshot = await getDocs(collection(db, "Subjects"));
+            placeholder.innerHTML = '';
+            
+            if(querySnapshot.empty) {
+                placeholder.innerHTML = `<div class="loading-text">কোনো সাবজেক্ট খুঁজে পাওয়া যায়নি! অ্যাডমিন প্যানেল দিয়ে প্রথমে সাবজেক্ট যোগ করুন।</div>`;
+                return;
+            }
+
+            querySnapshot.forEach((docSnap) => {
+                const subKey = docSnap.id;
+                const subData = docSnap.data();
+                
+                const btn = document.createElement('button');
+                btn.className = 'sub-card-btn';
+                btn.innerHTML = `<div>${subData.name || subKey}</div>`;
+                btn.onclick = () => goToUrl(`#${subKey}`);
+                placeholder.appendChild(btn);
+            });
+        } catch(err) {
+            console.error(err);
+            placeholder.innerHTML = `<div class="loading-text" style="color:#ef4444;">নেটওয়ার্ক ত্রুটি! সাবজেক্ট লোড করা যায়নি।</div>`;
+        }
+    }
+
+    async function renderSubjectScreen(subKey) {
+        currentSubject = subKey;
+        hideAllScreens();
+        document.getElementById('subject-screen').classList.add('active');
+        
+        const subDocRef = doc(db, "Subjects", subKey);
+        const subSnap = await getDoc(subDocRef);
+        document.getElementById('subject-title').innerText = subSnap.exists() ? subSnap.data().name : subKey;
+
+        const chaptersList = document.getElementById('chapters-list');
+        chaptersList.innerHTML = `<div class="loading-text">অধ্যায়সমূহ লোড হচ্ছে...</div>`;
+
+        try {
+            const chaptersSnapshot = await getDocs(collection(db, "Subjects", subKey, "Chapters"));
+            chaptersList.innerHTML = '';
+
+            if(chaptersSnapshot.empty) {
+                chaptersList.innerHTML = `<div class="loading-text">এই সাবজেক্টে কোনো অধ্যায় যুক্ত করা হয়নি।</div>`;
+            } else {
+                chaptersSnapshot.forEach((chSnap) => {
+                    const chId = chSnap.id;
+                    const chData = chSnap.data();
+                    const chNum = chId.replace('chapter_', '');
+
+                    const btn = document.createElement('button');
+                    btn.className = 'chapter-list-btn';
+                    btn.innerHTML = `<div>${chData.title || chId}</div>`;
+                    btn.onclick = () => goToUrl(`#${subKey}/chapter/${chNum}`);
+                    chaptersList.appendChild(btn);
+                });
+            }
+        } catch (err) {
+            chaptersList.innerHTML = `<div class="loading-text" style="color:#ef4444;">অধ্যায় লোড করতে সমস্যা হয়েছে।</div>`;
+        }
+
+        updateFloatingBackButton('#home', '← প্রধান পেজে ফিরুন');
+    }
+
+    async function renderExamSelectScreen(subKey, chNum) {
+        hideAllScreens();
+        document.getElementById('exam-select-screen').classList.add('active');
+        
+        const chDocRef = doc(db, "Subjects", subKey, "Chapters", `chapter_${chNum}`);
+        const chSnap = await getDoc(chDocRef);
+        const chTitle = chSnap.exists() ? chSnap.data().title : `অধ্যায় ${chNum}`;
+        document.getElementById('exam-select-title').innerText = `${chTitle} - পরীক্ষা সমূহ`;
+
+        const examsList = document.getElementById('exams-list');
+        examsList.innerHTML = `<div class="loading-text">পরীক্ষাসমূহ লোড হচ্ছে...</div>`;
+
+        try {
+            const examsSnapshot = await getDocs(collection(db, "Subjects", subKey, "Chapters", `chapter_${chNum}`, "Exams"));
+            examsList.innerHTML = '';
+
+            if(examsSnapshot.empty) {
+                examsList.innerHTML = `<div class="loading-text">এই অধ্যায়ে কোনো পরীক্ষা সেট করা হয়নি।</div>`;
+            } else {
+                examsSnapshot.forEach((examSnap) => {
+                    const examDocId = examSnap.id;
+                    const examData = examSnap.data();
+                    const examNum = examDocId.replace('exam_', '');
+
+                    const btn = document.createElement('button');
+                    btn.className = 'exam-select-btn';
+                    
+                    let metaText = examData.exam_title || `এক্সাম ${examNum}`;
+                    if (!examData.exam_title && examData.questions && examData.questions.length > 0) {
+                        metaText = `এক্সাম ${examNum} (${examData.questions[0].year || ''})`;
+                    }
+
+                    btn.innerHTML = `<div>${metaText}</div>`;
+                    btn.onclick = () => goToUrl(`#${subKey}/chapter/${chNum}/exam/${examNum}`);
+                    examsList.appendChild(btn);
+                });
+            }
+        } catch (err) {
+            examsList.innerHTML = `<div class="loading-text" style="color:#ef4444;">পরীক্ষা লোড করতে সমস্যা হয়েছে।</div>`;
+        }
+
+        updateFloatingBackButton(`#${subKey}`, '← অধ্যায় তালিকায় ফিরুন');
+    }
+
+    async function renderExamScreen(subKey, chNum, examNum) {
+        currentSubject = subKey;
+        currentChapterNum = chNum;
+
+        hideAllScreens();
+        document.getElementById('exam-screen').classList.add('active');
+        document.getElementById('exam-top-ad').style.display = 'flex';
+
+        const chDocRef = doc(db, "Subjects", subKey, "Chapters", `chapter_${chNum}`);
+        const chSnap = await getDoc(chDocRef);
+        const chTitle = chSnap.exists() ? chSnap.data().title : `অধ্যায় ${chNum}`;
+
+        const quizBox = document.getElementById('quiz-box');
+        document.getElementById('result-box').style.display = 'none';
+        document.getElementById('submit-exam-btn').style.display = 'none';
+        quizBox.innerHTML = `<div class="loading-text">ফায়ারবেস থেকে লাইভ প্রশ্নপত্র লোড হচ্ছে...</div>`;
+
+        try {
+            const examDocRef = doc(db, "Subjects", subKey, "Chapters", `chapter_${chNum}`, "Exams", `exam_${examNum}`);
+            const examSnap = await getDoc(examDocRef);
+
+            if(!examSnap.exists() || !examSnap.data().questions || examSnap.data().questions.length === 0) {
+                quizBox.innerHTML = "<p style='text-align:center; padding:20px; color:#ef4444;'>[⚠️ দুঃখিত, এই এক্সামের জন্য ডেটাবেজে কোনো প্রশ্ন খুঁজে পাওয়া যায়নি!]</p>";
+                updateFloatingBackButton(`#${subKey}/chapter/${chNum}`, '← এক্সাম তালিকায় ফিরুন');
+                return;
+            }
+
+            const examData = examSnap.data();
+            
+            const liveExamTitle = examData.exam_title || `পরীক্ষা নম্বর: ${examNum}`;
+            document.getElementById('exam-header-title-box').innerText = liveExamTitle;
+            document.getElementById('exam-sub-title-box').innerText = `${chTitle} • সেট নম্বর: ${examNum}`;
+
+            const examQuestions = examData.questions;
+            window.currentActiveQuestions = examQuestions;
+            
+            let html = "";
+            examQuestions.forEach((qData, qIdx) => {
+                html += `<div class="q-block" id="q-block-${qIdx}">`;
+                
+                if(qData.year && qData.year.trim() !== "") {
+                    html += `<div class="q-year-tag">🔗 ${qData.year}</div>`;
+                }
+
+                html += `<div class="q-text">${qIdx + 1}. ${qData.q}</div>`;
+                
+                if(qData.qImg && qData.qImg.trim() !== "") {
+                    html += `<img src="${qData.qImg}" class="q-img" alt="Question Image">`;
+                }
+                
+                qData.options.forEach((opt, oIdx) => {
+                    let optImgHtml = "";
+                    if(qData.optImgs && qData.optImgs[oIdx] && qData.optImgs[oIdx].trim() !== "") {
+                        optImgHtml = `<br><img src="${qData.optImgs[oIdx]}" class="opt-img" alt="Option Image">`;
+                    }
+
+                    html += `
+                        <label class="opt-label" id="label-${qIdx}-${oIdx}">
+                            <input type="radio" name="mcq-ans-${qIdx}" value="${oIdx}" onclick="lockQuestion(${qIdx}, ${oIdx})"> ${opt} ${optImgHtml}
+                        </label>`;
+                });
+                if(qData.explanation) {
+                    html += `<div class="explanation-box" id="explain-${qIdx}"><b>💡 ব্যাখ্যা:</b> ${qData.explanation}</div>`;
+                }
+                html += `</div>`;
+            });
+            
+            quizBox.innerHTML = html;
+            document.getElementById('submit-exam-btn').style.display = 'block';
+
+        } catch (err) {
+            console.error(err);
+            quizBox.innerHTML = "<p style='text-align:center; padding:20px; color:#ef4444;'>সার্ভার থেকে প্রশ্ন লোড করতে সমস্যা হয়েছে!</p>";
+        }
+
+        updateFloatingBackButton(`#${subKey}/chapter/${chNum}`, '← এক্সাম তালিকায় ফিরুন');
+    }
+
+    function router() {
+        const hash = window.location.hash || '#home';
+        if (hash === '#home') {
+            hideAllScreens();
+            document.getElementById('home-screen').classList.add('active');
+        } 
+        else if (hash.includes('/chapter/') && hash.includes('/exam/')) {
+            const parts = hash.replace('#', '').split('/');
+            renderExamScreen(parts[0], parts[2], parts[4]);
+        } 
+        else if (hash.includes('/chapter/')) {
+            const parts = hash.replace('#', '').split('/');
+            renderExamSelectScreen(parts[0], parts[2]);
+        }
+        else {
+            renderSubjectScreen(hash.replace('#', ''));
+        }
+    }
+
+    window.addEventListener('hashchange', router);
+    window.addEventListener('load', () => { initApp(); router(); });
+</script>
+
+<script>
+    function toggleTheme() {
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        const targetTheme = currentTheme === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', targetTheme);
+    }
+
+    function hideAllScreens() {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById('exam-top-ad').style.display = 'none';
+        document.getElementById('global-floating-back').style.display = 'none';
+    }
+
+    function goToUrl(hash) { window.location.hash = hash; }
+
+    function updateFloatingBackButton(targetHash, buttonText) {
+        const backContainer = document.getElementById('global-floating-back');
+        const backBtn = document.getElementById('dynamic-back-btn');
+        backBtn.innerText = buttonText;
+        backBtn.setAttribute('onclick', `goToUrl('${targetHash}')`);
+        backContainer.style.display = 'block';
+    }
+
+    function lockQuestion(qIdx, selectedOptIdx) {
+        const block = document.getElementById(`q-block-${qIdx}`);
+        if(block.classList.contains('locked')) return;
+        block.classList.add('locked');
+        document.getElementById(`label-${qIdx}-${selectedOptIdx}`).classList.add('user-selected');
+        block.querySelectorAll('input[type="radio"]').forEach(i => { if(i.value != selectedOptIdx) i.disabled = true; });
+    }
+
+    function evaluateExam() {
+        let score = 0;
+        const questions = window.currentActiveQuestions || [];
+        
+        questions.forEach((qData, qIdx) => {
+            const selected = document.querySelector(`input[name="mcq-ans-${qIdx}"]:checked`);
+            const block = document.getElementById(`q-block-${qIdx}`);
+            const labels = block.querySelectorAll('.opt-label');
+            labels.forEach(l => l.classList.remove('user-selected'));
+
+            if(selected) {
+                let userAns = parseInt(selected.value);
+                if(userAns === qData.ans) { score++; labels[qData.ans].classList.add('correct'); } 
+                else { labels[userAns].classList.add('incorrect'); labels[qData.ans].classList.add('correct'); }
+            } else { labels[qData.ans].classList.add('correct'); }
+
+            const ex = document.getElementById(`explain-${qIdx}`);
+            if(ex) ex.style.display = "block";
+        });
+
+        const total = questions.length;
+        const percentage = total > 0 ? (score / total) * 100 : 0;
+        
+        const rBox = document.getElementById('result-box');
+        const rBadge = document.getElementById('res-badge');
+        const rScore = document.getElementById('res-score');
+        const rMsg = document.getElementById('res-msg');
+
+        rBox.className = 'result-section';
+
+        if (percentage >= 80) {
+            rBox.classList.add('res-excellent');
+            rBadge.innerText = '👑';
+            rMsg.innerText = 'অসাধারণ পরীক্ষা হয়েছে! আপনার প্রস্তুতি অত্যন্ত চমৎকার। আপনাকে স্যালুট!';
+        } else if (percentage >= 50) {
+            rBox.classList.add('res-good');
+            rBadge.innerText = '✨';
+            rMsg.innerText = 'বেশ ভালো চেষ্টা করেছেন! আরেকতু মনোযোগ দিকেই আপনি সেরা স্কোর অর্জন করতে পারবেন।';
+        } else {
+            rBox.classList.add('res-bad');
+            rBadge.innerText = '📚';
+            rMsg.innerText = 'ফলাফল আশানুরূপ হয়নি। ভেঙে না পড়ে অধ্যায়টি আরেকবার রিভিশন দিয়ে আবার পরীক্ষা দিন!';
+        }
+
+        rScore.innerText = `আপনার মোট স্কোর: ${score} / ${total}`;
+        rBox.style.display = "block";
+        rBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+</script>
+</body>
+</html>

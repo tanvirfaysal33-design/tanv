@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>MCQTest · অ্যাডমিন প্যানেল</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+    <style>
+        /* ----- ROOT VARIABLES (আধুনিক গ্লাসমরফিজম থিম) ----- */
+        :root {
+            --bg-primary: #080b17;
+            --bg-secondary: #111827;
+            --bg-card: rgba(255, 255, 255, 0.04);
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.07);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-accent: #60a5fa;
+            --gradient-main: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            --gradient-success: linear-gradient(135deg, #10b981, #059669);
+            --gradient-danger: linear-gradient(135deg, #ef4444, #b91c1c);
+            --gradient-pink: linear-gradient(135deg, #ec4899, #8b5cf6);
+            --shadow-main: 0 8px 32px rgba(0, 0, 0, 0.6);
+            --radius-main: 20px;
+            --transition-smooth: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f1f5f9;
+            --bg-secondary: #e2e8f0;
+            --bg-card: rgba(255, 255, 255, 0.7);
+            --glass-bg: rgba(255, 255, 255, 0.8);
+            --glass-border: rgba(0, 0, 0, 0.06);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-accent: #2563eb;
+            --shadow-main: 0 8px 32px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, system-ui, sans-serif !important;
+        }
+
+        body {
+            background: var(--bg-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: var(--transition-smooth);
+        }
+
+        /* ----- মূল অ্যাপ কন্টেইনার ----- */
+        .app {
+            max-width: 1100px;
+            width: 100%;
+        }
+
+        /* ----- টপবার (লোগো + থিম টগল) ----- */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            padding: 0 4px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        .btn-theme {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 50px;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            transition: var(--transition-smooth);
+        }
+        .btn-theme:hover {
+            background: var(--gradient-main);
+            color: #fff;
+            border-color: transparent;
+        }
+
+        /* ----- ড্যাশবোর্ড স্ট্যাটস (৩টি কার্ড) ----- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 36px;
+        }
+        @media (max-width: 640px) {
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-main);
+            padding: 24px 16px;
+            text-align: center;
+            box-shadow: var(--shadow-main);
+            transition: var(--transition-smooth);
+        }
+        .stat-card:hover { transform: translateY(-4px); border-color: var(--text-accent); }
+
+        .stat-icon { font-size: 30px; display: block; margin-bottom: 6px; }
+        .stat-number {
+            font-size: 36px;
+            font-weight: 800;
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+        }
+        .stat-label { font-size: 14px; color: var(--text-secondary); font-weight: 500; margin-top: 4px; }
+
+        /* ----- ট্যাব নেভিগেশন (৩টি বাটন) ----- */
+        .tab-nav {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+        .tab-btn {
+            padding: 16px 12px;
+            border: none;
+            border-radius: var(--radius-main);
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(8px);
+            box-shadow: var(--shadow-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .tab-btn:hover { transform: translateY(-2px); color: var(--text-primary); border-color: var(--text-accent); }
+        .tab-btn.active {
+            background: var(--gradient-main);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 8px 28px rgba(59, 130, 246, 0.35);
+        }
+        .tab-btn .icon { font-size: 20px; }
+        @media (max-width: 500px) {
+            .tab-btn { font-size: 13px; padding: 14px 8px; gap: 6px; }
+            .tab-btn .icon { font-size: 16px; }
+        }
+
+        /* ----- পেজ কন্টেইনার (ট্যাবের কন্টেন্ট) ----- */
+        .page {
+            display: none;
+            animation: fadeUp 0.45s ease forwards;
+        }
+        .page.active { display: block; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(22px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        /* ----- ফর্ম এলিমেন্ট (ইনপুট, টেক্সটএরিয়া) ----- */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .form-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .form-group input,
+        .form-group textarea {
+            padding: 12px 16px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 15px;
+            transition: var(--transition-smooth);
+            outline: none;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: var(--text-accent);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        /* ----- MCQ ইনপুট পেজ: প্যাড + প্রিভিউ ----- */
+        .pad-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        @media (max-width: 768px) {
+            .pad-grid { grid-template-columns: 1fr; }
+        }
+
+        .board-textarea {
+            height: 400px;
+            font-family: 'Inter', monospace !important;
+            font-size: 14px;
+            line-height: 1.7;
+            background: var(--bg-secondary);
+            color: #34d399;
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 16px;
+            resize: vertical;
+            outline: none;
+        }
+        .board-textarea:focus { border-color: var(--text-accent); }
+
+        .preview-box {
+            height: 400px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 16px;
+            overflow-y: auto;
+            border: 1px solid var(--glass-border);
+        }
+        .preview-item {
+            background: var(--glass-bg);
+            padding: 12px 14px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 3px solid var(--text-accent);
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .q-badge {
+            font-size: 13px;
+            background: var(--text-accent);
+            padding: 2px 14px;
+            border-radius: 20px;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        /* ----- বাটন স্টাইল ----- */
+        .btn-primary {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: var(--radius-main);
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            background: var(--gradient-main);
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.3);
+        }
+        .btn-primary:hover { transform: scale(1.02); box-shadow: 0 8px 30px rgba(59, 130, 246, 0.5); }
+
+        .btn-success {
+            background: var(--gradient-success);
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);
+        }
+        .btn-success:hover { box-shadow: 0 8px 30px rgba(16, 185, 129, 0.5); }
+
+        .btn-danger {
+            background: var(--gradient-danger);
+            box-shadow: 0 4px 20px rgba(239, 68, 68, 0.25);
+        }
+        .btn-danger:hover { box-shadow: 0 8px 30px rgba(239, 68, 68, 0.4); }
+
+        .btn-pink {
+            background: var(--gradient-pink);
+            box-shadow: 0 4px 20px rgba(236, 72, 153, 0.3);
+        }
+        .btn-pink:hover { box-shadow: 0 8px 30px rgba(236, 72, 153, 0.5); }
+
+        /* ----- নোটিফিকেশন কার্ড ----- */
+        .notif-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-main);
+            padding: 28px;
+            box-shadow: var(--shadow-main);
+        }
+
+        /* ----- ডিলিট জোন (লাল ফ্রেম) ----- */
+        .delete-zone {
+            background: rgba(239, 68, 68, 0.04);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            border-radius: var(--radius-main);
+            padding: 24px;
+            margin-bottom: 28px;
+        }
+        .delete-zone .zone-title {
+            color: #f87171;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .delete-zone .zone-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+        .delete-btn-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+        .delete-btn-group .btn-primary {
+            flex: 1;
+            min-width: 150px;
+            padding: 12px 16px;
+            font-size: 14px;
+        }
+
+        /* ----- স্ক্রলবার ----- */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: var(--bg-secondary); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: var(--text-accent); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="app">
+
+    <!-- ====== টপবার ====== -->
+    <div class="topbar">
+        <div class="logo">MCQTest</div>
+        <button class="btn-theme" onclick="toggleTheme()">🌓 মোড</button>
+    </div>
+
+    <!-- ====== ড্যাশবোর্ড স্ট্যাটস ====== -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <span class="stat-icon">👥</span>
+            <div class="stat-number" id="stat-users">০</div>
+            <div class="stat-label">মোট পরীক্ষার্থী</div>
+        </div>
+        <div class="stat-card">
+            <span class="stat-icon">📝</span>
+            <div class="stat-number" id="stat-practiced">০</div>
+            <div class="stat-label">এমসিকিউ প্র্যাকটিস</div>
+        </div>
+        <div class="stat-card">
+            <span class="stat-icon">📚</span>
+            <div class="stat-number" id="stat-questions">০</div>
+            <div class="stat-label">মোট লাইভ এমসিকিউ</div>
+        </div>
+    </div>
+
+    <!-- ====== ট্যাব নেভিগেশন ====== -->
+    <div class="tab-nav">
+        <button class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
+            <span class="icon">📊</span> ড্যাশবোর্ড
+        </button>
+        <button class="tab-btn" data-tab="mcq-input" onclick="switchTab('mcq-input')">
+            <span class="icon">✍️</span> এমসিকিউ ইনপুট
+        </button>
+        <button class="tab-btn" data-tab="notification" onclick="switchTab('notification')">
+            <span class="icon">🔔</span> নোটিফিকেশন
+        </button>
+    </div>
+
+    <!-- ====== পেজ ১: ড্যাশবোর্ড ====== -->
+    <div id="page-dashboard" class="page active">
+        <div class="page-title">📊 ড্যাশবোর্ড ওভারভিউ</div>
+        <div style="text-align:center; padding:50px 20px; background:var(--bg-card); border-radius:var(--radius-main); border:1px solid var(--glass-border);">
+            <div style="font-size:64px; margin-bottom:14px;">🚀</div>
+            <h3 style="color:var(--text-primary); font-size:22px; margin-bottom:6px;">সবকিছু সচল!</h3>
+            <p style="color:var(--text-secondary); font-size:16px;">উপরের ড্যাশবোর্ডে রিয়েল-টাইম পরিসংখ্যান দেখতে পারছেন।</p>
+        </div>
+    </div>
+
+    <!-- ====== পেজ ২: এমসিকিউ ইনপুট ====== -->
+    <div id="page-mcq-input" class="page">
+        <div class="page-title">✍️ এমসিকিউ ইনপুট প্যানেল</div>
+
+        <!-- মেটা ডেটা ফর্ম (Exam Title যুক্ত) -->
+        <div class="form-grid">
+            <div class="form-group"><label>সাবজেক্ট আইডি</label><input type="text" id="sub-id" placeholder="ict"></div>
+            <div class="form-group"><label>সাবজেক্ট নাম</label><input type="text" id="sub-name" placeholder="আইসিটি"></div>
+            <div class="form-group"><label>অধ্যায় নম্বর</label><input type="number" id="ch-num" placeholder="1"></div>
+            <div class="form-group"><label>অধ্যায় শিরোনাম</label><input type="text" id="ch-title" placeholder="প্রথম অধ্যায়"></div>
+            <div class="form-group"><label>এক্সাম নম্বর</label><input type="number" id="exam-num" placeholder="1"></div>
+            <!-- 🆕 নতুন ইনপুট: পরীক্ষার শিরোনাম -->
+            <div class="form-group"><label>পরীক্ষার শিরোনাম</label><input type="text" id="exam-title" placeholder="যেমন: উইকলি এক্সাম-১"></div>
+        </div>
+
+        <!-- রাইটিং প্যাড + প্রিভিউ -->
+        <div class="pad-grid">
+            <div class="form-group">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                    <label style="font-size:14px; font-weight:700; color:var(--text-primary); text-transform:none;">📝 রাইটিং প্যাড</label>
+                </div>
+                <textarea id="writing-pad" class="board-textarea" oninput="processTextPad()" placeholder="প্রশ্ন: চিত্রটি লক্ষ্য কর?&#10;প্রশ্ন_ছবি: https://site.com/img.jpg&#10;১. অপশন ১&#10;অপশন_ছবি_১: https://site.com/opt1.jpg&#10;২. অপশন ২&#10;উত্তর: ১&#10;সাল: ২০২৬&#10;ব্যাখ্যা: এটি টেস্ট প্রশ্ন।"></textarea>
+            </div>
+            <div class="form-group">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                    <label style="font-size:14px; font-weight:700; color:var(--text-primary); text-transform:none;">👁️ লাইভ প্রিভিউ</label>
+                    <span class="q-badge" id="q-count">মোট: ০</span>
+                </div>
+                <div class="preview-box" id="preview-box">
+                    <p style="color:var(--text-secondary); text-align:center; margin-top:170px;">লিখতে শুরু করুন, প্রিভিউ এখানে দেখাবে...</p>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn-primary btn-success" onclick="triggerFirebaseSubmit()">💾 ফায়ারবেসে সাবমিট করুন</button>
+
+        <!-- 🛑 ডিলিট জোন (নীচে) -->
+        <div class="delete-zone" style="margin-top:32px;">
+            <div class="zone-title">🗑️ ডেটা ইরেজার / ডিলিট জোন</div>
+            <div class="zone-desc">যে উপাদানটি মুছতে চান, তার আইডি/নম্বর লিখে নিচের বাটনে ক্লিক করুন।</div>
+            <div class="form-grid" style="margin-bottom:8px;">
+                <div class="form-group"><label style="color:#f87171;">টার্গেট সাবজেক্ট আইডি</label><input type="text" id="del-sub-id" placeholder="ict" style="border-color:rgba(239,68,68,0.3);"></div>
+                <div class="form-group"><label style="color:#f87171;">টার্গেট অধ্যায় নম্বর</label><input type="number" id="del-ch-num" placeholder="1" style="border-color:rgba(239,68,68,0.3);"></div>
+                <div class="form-group"><label style="color:#f87171;">টার্গেট এক্সাম নম্বর</label><input type="number" id="del-exam-num" placeholder="1" style="border-color:rgba(239,68,68,0.3);"></div>
+            </div>
+            <div class="delete-btn-group">
+                <button class="btn-primary btn-danger" onclick="deleteSubjectFromFirebase()">🗑️ সাবজেক্ট মুছুন</button>
+                <button class="btn-primary btn-danger" onclick="deleteChapterFromFirebase()">📂 অধ্যায় মুছুন</button>
+                <button class="btn-primary btn-danger" onclick="deleteExamFromFirebase()">📝 এক্সাম মুছুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== পেজ ৩: নোটিফিকেশন ====== -->
+    <div id="page-notification" class="page">
+        <div class="page-title">🔔 পুশ নোটিফিকেশন প্যানেল</div>
+
+        <div class="notif-card">
+            <div class="form-grid">
+                <div class="form-group"><label>নোটিফিকেশন টাইটেল</label><input type="text" id="notif-title" placeholder="যেমন: নতুন পরীক্ষার সেট!"></div>
+                <div class="form-group"><label>অ্যাকশন লিংক (URL)</label><input type="text" id="notif-link" placeholder="https://mcqtest-class.web.app"></div>
+            </div>
+            <div class="form-group" style="margin-bottom:16px;">
+                <label>ব্যানার ইমেজ (URL)</label>
+                <input type="text" id="notif-img" placeholder="https://site.com/banner.jpg">
+            </div>
+            <div class="form-group" style="margin-bottom:18px;">
+                <label>বার্তা</label>
+                <textarea id="notif-msg" rows="4" placeholder="নোটিফিকেশনের বিস্তারিত মেসেজ লিখুন..."></textarea>
+            </div>
+            <button class="btn-primary btn-pink" onclick="sendAdminNotification()">🚀 সকল ইউজারে পাঠান</button>
+        </div>
+    </div>
+
+</div>
+
+<!-- ====== ফায়ারবেস (Module Script) ====== -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyB28Dg-R_kHV6OvCrUfPcD_Aub6IqRt6u8",
+        authDomain: "mcqtest-class.firebaseapp.com",
+        projectId: "mcqtest-class",
+        storageBucket: "mcqtest-class.firebasestorage.app",
+        messagingSenderId: "470147839868",
+        appId: "1:470147839868:web:f888b9d1465a6d014296f9",
+        measurementId: "G-DEW5JWTJTS"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // ---------- নোটিফিকেশন টোকেন ----------
+    async function initNotification() {
+        try {
+            const messaging = getMessaging(app);
+            const permission = await Notification.requestPermission();
+            if (permission === 'granted') {
+                const currentToken = await getToken(messaging);
+                if (currentToken) {
+                    const tokenRef = doc(db, "fcm_tokens", currentToken);
+                    const tokenSnap = await getDoc(tokenRef);
+                    if (!tokenSnap.exists()) {
+                        await setDoc(tokenRef, { token: currentToken, timestamp: new Date(), device: navigator.userAgent });
+                        await setDoc(doc(db, "SystemStats", "counters"), { totalUsers: (await getLiveStats()).totalUsers + 1 }, { merge: true });
+                    }
+                }
+            }
+        } catch (e) { console.log("Notification status: Not active."); }
+    }
+
+    // ---------- লাইভ স্ট্যাটস ----------
+    function listenToLiveStats() {
+        onSnapshot(doc(db, "SystemStats", "counters"), (docSnap) => {
+            if(docSnap.exists()) {
+                const data = docSnap.data();
+                document.getElementById('stat-users').innerText = data.totalUsers || 0;
+                document.getElementById('stat-practiced').innerText = data.totalPracticed || 0;
+                document.getElementById('stat-questions').innerText = data.totalQuestions || 0;
+            }
+        });
+    }
+
+    async function getLiveStats() {
+        const snap = await getDoc(doc(db, "SystemStats", "counters"));
+        return snap.exists() ? snap.data() : { totalUsers: 0, totalPracticed: 0, totalQuestions: 0 };
+    }
+
+    // ---------- গ্লোবাল ফাংশন (window এর মাধ্যমে accessible) ----------
+    window.incrementPracticeCounter = async function() {
+        const stats = await getLiveStats();
+        await setDoc(doc(db, "SystemStats", "counters"), { totalPracticed: (stats.totalPracticed || 0) + 1 }, { merge: true });
+    }
+
+    window.updateTotalQuestionsCounter = async function(changeAmount) {
+        const stats = await getLiveStats();
+        let newTotal = (stats.totalQuestions || 0) + changeAmount;
+        if(newTotal < 0) newTotal = 0;
+        await setDoc(doc(db, "SystemStats", "counters"), { totalQuestions: newTotal }, { merge: true });
+    }
+
+    // ---------- নোটিফিকেশন সেন্ড ----------
+    window.sendAdminNotification = async function() {
+        const title = document.getElementById('notif-title').value.trim();
+        const msg = document.getElementById('notif-msg').value.trim();
+        const img = document.getElementById('notif-img').value.trim();
+        const link = document.getElementById('notif-link').value.trim();
+
+        if(!title || !msg) { alert("নোটিফিকেশনের টাইটেল এবং মেসেজ লেখা বাধ্যতামূলক!"); return; }
+        try {
+            const notifRef = doc(collection(db, "AdminNotifications"));
+            await setDoc(notifRef, { title, body: msg, image: img, click_action: link, timestamp: new Date() });
+            alert("🎉 নোটিফিকেশন রিকোয়েস্ট সফলভাবে সাবমিট হয়েছে!");
+            document.getElementById('notif-title').value = ''; document.getElementById('notif-msg').value = '';
+            document.getElementById('notif-img').value = ''; document.getElementById('notif-link').value = '';
+        } catch(e) { alert("🔥 নোটিফিকেশন পাঠাতে সমস্যা হয়েছে!"); }
+    }
+
+    // ---------- MCQ সাবমিট (exam_title সহ) ----------
+    window.submitPadToFirebase = async function(parsedQuestions) {
+        const subId = document.getElementById('sub-id').value.trim();
+        const subName = document.getElementById('sub-name').value.trim();
+        const chNum = document.getElementById('ch-num').value.trim();
+        const chTitle = document.getElementById('ch-title').value.trim();
+        const examNum = document.getElementById('exam-num').value.trim();
+        // 🆕 exam_title ইনপুট নেওয়া
+        const examTitle = document.getElementById('exam-title').value.trim();
+
+        try {
+            await setDoc(doc(db, "Subjects", subId), { name: subName }, { merge: true });
+            await setDoc(doc(db, "Subjects", subId, "Chapters", `chapter_${chNum}`), { title: chTitle }, { merge: true });
+            const examDocRef = doc(db, "Subjects", subId, "Chapters", `chapter_${chNum}`, "Exams", `exam_${examNum}`);
+            
+            // 🔥 exam_title সহ ডেটা সেভ
+            await setDoc(examDocRef, { 
+                exam_id: examNum, 
+                exam_title: examTitle || "নামহীন পরীক্ষা",  // যদি খালি থাকে তাহলে ডিফল্ট
+                questions: parsedQuestions 
+            });
+            
+            await window.updateTotalQuestionsCounter(parsedQuestions.length);
+            alert(`🎉 সফলভাবে মোট ${parsedQuestions.length} টি প্রশ্ন আপলোড হয়েছে!`);
+            document.getElementById('writing-pad').value = ''; 
+            document.getElementById('preview-box').innerHTML = '';
+            document.getElementById('q-count').innerText = "মোট: ০";
+            // সাবমিটের পর exam-title ফিল্ড খালি করা (অপশনাল)
+            // document.getElementById('exam-title').value = '';
+        } catch (error) { 
+            alert("🔥 ডেটা সেভ করতে সমস্যা হয়েছে!"); 
+            console.error(error);
+        }
+    }
+
+    // ---------- ডিলিট ফাংশন ----------
+    window.deleteSubjectFromFirebase = async function() {
+        const subId = document.getElementById('del-sub-id').value.trim();
+        if(!subId) { alert("সাবজেক্ট আইডি লিখুন!"); return; }
+        if(confirm(`⚠️ সম্পূর্ণ সাবজেক্ট '${subId}' মুছে ফেলবেন?`)) {
+            try {
+                await deleteDoc(doc(db, "Subjects", subId));
+                alert(`🗑️ সাবজেক্ট '${subId}' মুছে ফেলা হয়েছে।`);
+                document.getElementById('del-sub-id').value = '';
+            } catch(e) { alert("🔥 ডিলিট করতে সমস্যা!"); }
+        }
+    }
+
+    window.deleteChapterFromFirebase = async function() {
+        const subId = document.getElementById('del-sub-id').value.trim();
+        const chNum = document.getElementById('del-ch-num').value.trim();
+        if(!subId || !chNum) { alert("সাবজেক্ট আইডি এবং অধ্যায় নম্বর লিখুন!"); return; }
+        if(confirm(`⚠️ অধ্যায় ${chNum} মুছে ফেলবেন?`)) {
+            try {
+                await deleteDoc(doc(db, "Subjects", subId, "Chapters", `chapter_${chNum}`));
+                alert(`🗑️ অধ্যায় ${chNum} মুছে ফেলা হয়েছে।`);
+                document.getElementById('del-ch-num').value = '';
+            } catch(e) { alert("🔥 ডিলিট করতে সমস্যা!"); }
+        }
+    }
+
+    window.deleteExamFromFirebase = async function() {
+        const subId = document.getElementById('del-sub-id').value.trim();
+        const chNum = document.getElementById('del-ch-num').value.trim();
+        const examNum = document.getElementById('del-exam-num').value.trim();
+        if(!subId || !chNum || !examNum) { alert("সব তথ্য পূরণ করুন!"); return; }
+        if(confirm(`⚠️ পরীক্ষা নম্বর ${examNum} মুছে ফেলবেন?`)) {
+            try {
+                const examRef = doc(db, "Subjects", subId, "Chapters", `chapter_${chNum}`, "Exams", `exam_${examNum}`);
+                const snap = await getDoc(examRef);
+                let qCount = 0;
+                if(snap.exists()) { qCount = snap.data().questions ? snap.data().questions.length : 0; }
+                await deleteDoc(examRef);
+                if(qCount > 0) { await window.updateTotalQuestionsCounter(-qCount); }
+                alert(`🗑️ পরীক্ষা নম্বর ${examNum} মুছে ফেলা হয়েছে।`);
+                document.getElementById('del-exam-num').value = '';
+            } catch(e) { alert("🔥 ডিলিট করতে সমস্যা!"); }
+        }
+    }
+
+    // ---------- লোড ----------
+    window.addEventListener('load', () => {
+        initNotification();
+        listenToLiveStats();
+    });
+</script>
+
+<!-- ====== লোকাল UI কন্ট্রোল ====== -->
+<script>
+    // ---------- ট্যাব সুইচ ----------
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelector(`.tab-btn[data-tab="${tabName}"]`).classList.add('active');
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(`page-${tabName}`).classList.add('active');
+    }
+
+    // ---------- থিম টগল ----------
+    function toggleTheme() {
+        const current = document.documentElement.getAttribute('data-theme');
+        document.documentElement.setAttribute('data-theme', current === 'light' ? 'dark' : 'light');
+    }
+
+    // ---------- টেক্সট প্যাড প্রসেসিং ----------
+    let adminParsedQuestions = [];
+
+    function processTextPad() {
+        const text = document.getElementById('writing-pad').value;
+        const rawBlocks = text.split(/প্রশ্ন\s*:/i);
+        adminParsedQuestions = [];
+
+        rawBlocks.forEach(block => {
+            if (!block.trim()) return;
+            const lines = block.split('\n').map(l => l.trim()).filter(l => l);
+            let qText = lines[0] || "", qImg = "", options = [], optImgs = ["", "", "", ""], ans = 0, year = "", explanation = "";
+
+            lines.forEach(line => {
+                if (line.startsWith('প্রশ্ন_ছবি:')) qImg = line.replace('প্রশ্ন_ছবি:', '').trim();
+                else if (line.match(/^([১২৩৪]|\d|[A-D])\s*[\.\)]/)) options.push(line.replace(/^([১২৩৪]|\d|[A-D])\s*[\.\)]\s*/, ''));
+                else if (line.startsWith('অপশন_ছবি_১:')) optImgs[0] = line.replace('অপশন_ছবি_১:', '').trim();
+                else if (line.startsWith('অপশন_ছবি_২:')) optImgs[1] = line.replace('অপশন_ছবি_২:', '').trim();
+                else if (line.startsWith('অপশন_ছবি_৩:')) optImgs[2] = line.replace('অপশন_ছবি_৩:', '').trim();
+                else if (line.startsWith('অপশন_ছবি_৪:')) optImgs[3] = line.replace('অপশন_ছবি_৪:', '').trim();
+                else if (line.startsWith('উত্তর:')) {
+                    const raw = line.replace('উত্তর:', '').trim();
+                    if (['১', '1', 'A'].includes(raw.toUpperCase())) ans = 0;
+                    if (['২', '2', 'B'].includes(raw.toUpperCase())) ans = 1;
+                    if (['৩', '3', 'C'].includes(raw.toUpperCase())) ans = 2;
+                    if (['৪', '4', 'D'].includes(raw.toUpperCase())) ans = 3;
+                } else if (line.startsWith('সাল:')) year = line.replace('সাল:', '').trim();
+                else if (line.startsWith('ব্যাখ্যা:')) explanation = line.replace('ব্যাখ্যা:', '').trim();
+            });
+
+            if (qText && options.length >= 2) {
+                while (options.length < 4) options.push("");
+                adminParsedQuestions.push({ q: qText, qImg, options, optImgs, ans, year, explanation });
+            }
+        });
+
+        const previewBox = document.getElementById('preview-box');
+        document.getElementById('q-count').innerText = `মোট: ${adminParsedQuestions.length}`;
+        if (adminParsedQuestions.length === 0) {
+            previewBox.innerHTML = `<p style="color:var(--text-secondary); text-align:center; margin-top:170px;">সঠিক ফরম্যাটে লিখুন...</p>`;
+            return;
+        }
+
+        let html = "";
+        adminParsedQuestions.forEach((item, i) => {
+            html += `
+                <div class="preview-item">
+                    <b>${i+1}. ${item.q}</b>
+                    ${item.qImg ? `<br><img src="${item.qImg}" style="max-height:50px; border-radius:6px;">` : ''}
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-top:6px; font-size:12px; color:var(--text-secondary);">
+                        <div>১. ${item.options[0]}</div>
+                        <div>২. ${item.options[1]}</div>
+                        <div>৩. ${item.options[2]}</div>
+                        <div>৪. ${item.options[3]}</div>
+                    </div>
+                </div>`;
+        });
+        previewBox.innerHTML = html;
+    }
+
+    // ---------- ফায়ারবেসে সাবমিট ট্রিগার ----------
+    function triggerFirebaseSubmit() {
+        const subId = document.getElementById('sub-id').value.trim();
+        const subName = document.getElementById('sub-name').value.trim();
+        const chNum = document.getElementById('ch-num').value.trim();
+        const chTitle = document.getElementById('ch-title').value.trim();
+        const examNum = document.getElementById('exam-num').value.trim();
+
+        if (!subId || !subName || !chNum || !chTitle || !examNum) {
+            alert("অনুগ্রহ করে সাবজেক্ট ও অধ্যায়ের সকল তথ্য পূরণ করুন।");
+            return;
+        }
+        if (adminParsedQuestions.length === 0) {
+            alert("রাইটিং বোর্ডে কোনো বৈধ প্রশ্ন নেই!");
+            return;
+        }
+        window.submitPadToFirebase(adminParsedQuestions);
+    }
+
+    // ---------- নোটিফিকেশন সেন্ড ট্রিগার ----------
+    function sendAdminNotification() {
+        window.sendAdminNotification();
+    }
+
+    // ---------- ডিলিট ফাংশন ট্রিগার ----------
+    function deleteSubjectFromFirebase() { window.deleteSubjectFromFirebase(); }
+    function deleteChapterFromFirebase() { window.deleteChapterFromFirebase(); }
+    function deleteExamFromFirebase() { window.deleteExamFromFirebase(); }
+</script>
+
+</body>
+</html>
